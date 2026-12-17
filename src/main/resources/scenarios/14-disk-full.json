@@ -1,0 +1,18 @@
+{
+  "id": "14-disk-full",
+  "alert": "order-service HTTP 5xx rate 33% on POST /api/orders. Paged at 2026-12-14T06:45:00.",
+  "logs": [
+    "2026-12-14T06:10:00 order-service WARN Disk usage on /var/data at 91%",
+    "2026-12-14T06:31:12 order-service WARN Disk usage on /var/data at 99%",
+    "2026-12-14T06:36:40 order-service ERROR POST /api/orders 500 22ms - Failed to write invoice PDF to /var/data/invoices: java.io.IOException: No space left on device",
+    "2026-12-14T06:40:05 order-service ERROR POST /api/orders 500 19ms - Failed to write invoice PDF to /var/data/invoices: java.io.IOException: No space left on device",
+    "2026-12-14T06:42:18 order-service INFO GET /api/orders/77121 200 31ms"
+  ],
+  "activeQueries": [],
+  "connectionPool": [
+    {"service": "order-service", "active": 3, "idle": 27, "max_size": 30, "pending_requests": 0}
+  ],
+  "commits": [],
+  "health": {"order-service": "UP latency=40ms disk=/var/data 100% used", "payment-service": "UP latency=45ms", "api-gateway": "UP latency=10ms"},
+  "expectedCategory": "DISK_FULL"
+}

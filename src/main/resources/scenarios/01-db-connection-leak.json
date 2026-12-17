@@ -1,0 +1,33 @@
+{
+  "id": "01-db-connection-leak",
+  "alert": "checkout-service p99 latency 8.4s (normal 180ms) and HTTP 5xx rate 14%. Paged at 2026-12-01T14:22:00.",
+  "logs": [
+    "2026-12-01T14:02:11 checkout-service INFO Deployed version 2.14.0 (commit 7f3a91c)",
+    "2026-12-01T14:05:40 checkout-service INFO POST /api/checkout 200 152ms",
+    "2026-12-01T14:09:02 checkout-service INFO POST /api/checkout 200 171ms",
+    "2026-12-01T14:12:30 checkout-service WARN HikariPool-1 - Connection leak detection triggered for conn-17, last used at com.shop.checkout.OrderRepository.saveAudit(OrderRepository.java:88)",
+    "2026-12-01T14:15:47 checkout-service WARN HikariPool-1 - Pool stats (total=50, active=44, idle=6, waiting=0)",
+    "2026-12-01T14:18:55 checkout-service WARN HikariPool-1 - Pool stats (total=50, active=50, idle=0, waiting=12)",
+    "2026-12-01T14:20:03 checkout-service ERROR POST /api/checkout 500 30004ms - SQLTransientConnectionException: HikariPool-1 - Connection is not available, request timed out after 30000ms",
+    "2026-12-01T14:20:09 payment-service INFO POST /api/pay 200 48ms",
+    "2026-12-01T14:21:15 checkout-service ERROR POST /api/checkout 500 30001ms - SQLTransientConnectionException: HikariPool-1 - Connection is not available, request timed out after 30000ms",
+    "2026-12-01T14:21:40 api-gateway WARN upstream checkout-service slow response 30012ms"
+  ],
+  "activeQueries": [
+    {"pid": 2101, "service": "checkout-service", "query_text": "INSERT INTO audit_log(order_id, event) VALUES (?, ?)", "state": "idle in transaction", "duration_sec": 912, "waiting_on_lock": false, "blocked_by_pid": null},
+    {"pid": 2102, "service": "checkout-service", "query_text": "INSERT INTO audit_log(order_id, event) VALUES (?, ?)", "state": "idle in transaction", "duration_sec": 874, "waiting_on_lock": false, "blocked_by_pid": null},
+    {"pid": 2103, "service": "checkout-service", "query_text": "INSERT INTO audit_log(order_id, event) VALUES (?, ?)", "state": "idle in transaction", "duration_sec": 801, "waiting_on_lock": false, "blocked_by_pid": null},
+    {"pid": 2190, "service": "payment-service", "query_text": "SELECT * FROM payments WHERE id = ?", "state": "active", "duration_sec": 0, "waiting_on_lock": false, "blocked_by_pid": null}
+  ],
+  "connectionPool": [
+    {"service": "checkout-service", "active": 50, "idle": 0, "max_size": 50, "pending_requests": 37},
+    {"service": "payment-service", "active": 6, "idle": 14, "max_size": 20, "pending_requests": 0}
+  ],
+  "commits": [
+    {"sha": "7f3a91c", "time": "2026-12-01T13:55:00", "author": "dev-ravi", "service": "checkout-service", "message": "Add audit logging for checkout",
+     "diff": "--- a/OrderRepository.java\n+++ b/OrderRepository.java\n public void saveAudit(Order order) {\n-    try (Connection c = dataSource.getConnection()) {\n-        insertAudit(c, order);\n-    }\n+    Connection c = dataSource.getConnection();\n+    insertAudit(c, order);\n }"},
+    {"sha": "1c09be2", "time": "2026-12-01T11:10:00", "author": "dev-meera", "service": "web-frontend", "message": "Fix typo in footer", "diff": "-Contcat us\n+Contact us"}
+  ],
+  "health": {"checkout-service": "UP latency=8200ms", "payment-service": "UP latency=45ms", "inventory-service": "UP latency=30ms", "api-gateway": "UP latency=12ms"},
+  "expectedCategory": "DB_CONNECTION_LEAK"
+}

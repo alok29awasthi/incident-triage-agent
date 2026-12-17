@@ -1,0 +1,24 @@
+{
+  "id": "06-thread-pool-exhaustion",
+  "alert": "user-service p99 latency 12s and 503 rate 27%. Paged at 2026-12-06T09:25:00.",
+  "logs": [
+    "2026-12-06T09:02:30 user-service INFO Deployed version 4.0.2 (commit 3d7f001)",
+    "2026-12-06T09:02:31 user-service INFO Tomcat started with max threads 8, accept-count 100",
+    "2026-12-06T09:10:12 user-service WARN GET /api/users/me 200 6400ms",
+    "2026-12-06T09:16:48 user-service ERROR Executor rejected request: thread pool EXHAUSTED (max=8, active=8, queue=100/100)",
+    "2026-12-06T09:18:02 user-service ERROR GET /api/users/me 503 12011ms - request queued too long, no worker thread available",
+    "2026-12-06T09:22:40 user-service ERROR Executor rejected request: thread pool EXHAUSTED (max=8, active=8, queue=100/100)"
+  ],
+  "activeQueries": [
+    {"pid": 6101, "service": "user-service", "query_text": "SELECT * FROM users WHERE id = ?", "state": "active", "duration_sec": 0, "waiting_on_lock": false, "blocked_by_pid": null}
+  ],
+  "connectionPool": [
+    {"service": "user-service", "active": 8, "idle": 32, "max_size": 40, "pending_requests": 0}
+  ],
+  "commits": [
+    {"sha": "3d7f001", "time": "2026-12-06T08:55:00", "author": "dev-nisha", "service": "user-service", "message": "Reduce memory footprint of user-service",
+     "diff": "--- a/application.yml\n+++ b/application.yml\n server:\n   tomcat:\n     threads:\n-      max: 200\n+      max: 8"}
+  ],
+  "health": {"user-service": "UP latency=9000ms", "api-gateway": "UP latency=10ms", "checkout-service": "UP latency=140ms"},
+  "expectedCategory": "THREAD_POOL_EXHAUSTION"
+}

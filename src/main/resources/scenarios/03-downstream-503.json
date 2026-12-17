@@ -1,0 +1,23 @@
+{
+  "id": "03-downstream-503",
+  "alert": "checkout-service HTTP 5xx rate 61%. Paged at 2026-12-03T16:41:00.",
+  "logs": [
+    "2026-12-03T16:20:00 checkout-service INFO Deployed version 2.15.0 (commit 4be81aa)",
+    "2026-12-03T16:31:44 inventory-service WARN Readiness probe failed: dependency warehouse-db unreachable",
+    "2026-12-03T16:33:10 inventory-service ERROR Returning 503 Service Unavailable: no healthy warehouse-db replica",
+    "2026-12-03T16:33:12 checkout-service ERROR POST /api/checkout 500 85ms - InventoryClient: 503 Service Unavailable from inventory-service /api/reserve",
+    "2026-12-03T16:36:55 checkout-service ERROR POST /api/checkout 500 79ms - InventoryClient: 503 Service Unavailable from inventory-service /api/reserve",
+    "2026-12-03T16:38:01 payment-service INFO POST /api/pay 200 51ms",
+    "2026-12-03T16:39:30 checkout-service ERROR POST /api/checkout 500 82ms - InventoryClient: 503 Service Unavailable from inventory-service /api/reserve"
+  ],
+  "activeQueries": [],
+  "connectionPool": [
+    {"service": "checkout-service", "active": 3, "idle": 47, "max_size": 50, "pending_requests": 0}
+  ],
+  "commits": [
+    {"sha": "4be81aa", "time": "2026-12-03T16:12:00", "author": "dev-sara", "service": "checkout-service", "message": "Change checkout button color to green",
+     "diff": "--- a/checkout.css\n+++ b/checkout.css\n-.btn-checkout { background: #1e66f5; }\n+.btn-checkout { background: #40a02b; }"}
+  ],
+  "health": {"checkout-service": "UP latency=80ms", "inventory-service": "DOWN 503 Service Unavailable", "payment-service": "UP latency=50ms", "api-gateway": "UP latency=11ms"},
+  "expectedCategory": "DOWNSTREAM_FAILURE"
+}

@@ -1,0 +1,22 @@
+{
+  "id": "16-crash-loop-config-error",
+  "alert": "user-service availability 0%, all requests failing. Paged at 2026-12-16T09:45:00 (alert has a 30 minute evaluation window).",
+  "logs": [
+    "2026-12-16T09:08:30 user-service INFO Deploying version 4.1.0 (commit 88c12af)",
+    "2026-12-16T09:09:02 user-service ERROR APPLICATION FAILED TO START: Could not resolve placeholder 'DB_POOL_SIZE' in value \"${DB_POOL_SIZE}\" (property spring.datasource.hikari.maximum-pool-size)",
+    "2026-12-16T09:09:03 user-service INFO Container exited with code 1, restarting (attempt 1)",
+    "2026-12-16T09:10:05 user-service ERROR APPLICATION FAILED TO START: Could not resolve placeholder 'DB_POOL_SIZE' in value \"${DB_POOL_SIZE}\" (property spring.datasource.hikari.maximum-pool-size)",
+    "2026-12-16T09:12:40 user-service INFO Container exited with code 1, restarting (attempt 3)",
+    "2026-12-16T09:18:10 user-service ERROR APPLICATION FAILED TO START: Could not resolve placeholder 'DB_POOL_SIZE' in value \"${DB_POOL_SIZE}\" (property spring.datasource.hikari.maximum-pool-size)",
+    "2026-12-16T09:18:11 user-service INFO Pod user-service-5f8 in CrashLoopBackOff, next restart in 5m0s",
+    "2026-12-16T09:24:20 api-gateway ERROR upstream user-service: connection refused"
+  ],
+  "activeQueries": [],
+  "connectionPool": [],
+  "commits": [
+    {"sha": "88c12af", "time": "2026-12-16T09:01:00", "author": "dev-isha", "service": "user-service", "message": "Make DB pool size configurable per environment",
+     "diff": "--- a/application.yml\n+++ b/application.yml\n spring:\n   datasource:\n     hikari:\n-      maximum-pool-size: 40\n+      maximum-pool-size: ${DB_POOL_SIZE}\n--- a/k8s/deployment.yaml\n(no change: DB_POOL_SIZE was never added to the container env)"}
+  ],
+  "health": {"user-service": "DOWN connection refused", "api-gateway": "UP latency=10ms", "checkout-service": "UP latency=150ms"},
+  "expectedCategory": "CONFIG_ERROR"
+}

@@ -1,0 +1,21 @@
+{
+  "id": "11-dns-failure",
+  "alert": "order-service HTTP 5xx rate 100% on POST /api/orders. Paged at 2026-12-11T12:08:00.",
+  "logs": [
+    "2026-12-11T11:58:00 platform-infra INFO Applied CoreDNS configmap revision 31",
+    "2026-12-11T12:00:41 order-service ERROR POST /api/orders 502 3ms - java.net.UnknownHostException: payment-service.prod.svc.cluster.local: Name or service not known",
+    "2026-12-11T12:00:42 payment-service INFO POST /api/pay 200 46ms (from api-gateway, direct IP)",
+    "2026-12-11T12:03:17 order-service ERROR POST /api/orders 502 2ms - java.net.UnknownHostException: payment-service.prod.svc.cluster.local: Name or service not known",
+    "2026-12-11T12:06:55 inventory-service ERROR java.net.UnknownHostException: warehouse-db.prod.svc.cluster.local: Name or service not known"
+  ],
+  "activeQueries": [],
+  "connectionPool": [
+    {"service": "order-service", "active": 2, "idle": 28, "max_size": 30, "pending_requests": 0}
+  ],
+  "commits": [
+    {"sha": "f1d0c33", "time": "2026-12-11T11:50:00", "author": "dev-ops-anil", "service": "platform-infra", "message": "Update CoreDNS config for new cluster domain",
+     "diff": "--- a/coredns-configmap.yaml\n+++ b/coredns-configmap.yaml\n-    kubernetes cluster.local in-addr.arpa ip6.arpa {\n+    kubernetes cluster.internal in-addr.arpa ip6.arpa {"}
+  ],
+  "health": {"order-service": "UP latency=20ms", "payment-service": "UP latency=45ms", "inventory-service": "UP latency=33ms", "api-gateway": "UP latency=10ms"},
+  "expectedCategory": "DNS_FAILURE"
+}

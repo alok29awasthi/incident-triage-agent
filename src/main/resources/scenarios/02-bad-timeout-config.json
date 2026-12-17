@@ -1,0 +1,27 @@
+{
+  "id": "02-bad-timeout-config",
+  "alert": "order-service HTTP 5xx rate 38% on POST /api/orders. Paged at 2026-12-02T10:18:00.",
+  "logs": [
+    "2026-12-02T10:01:05 order-service INFO POST /api/orders 201 410ms",
+    "2026-12-02T10:04:30 order-service INFO Deployed version 5.3.1 (commit a93d27e)",
+    "2026-12-02T10:06:12 order-service ERROR POST /api/orders 502 205ms - PaymentClient call failed: java.net.SocketTimeoutException: Read timed out after 200ms (payment-service /api/pay)",
+    "2026-12-02T10:06:14 payment-service INFO POST /api/pay 200 342ms",
+    "2026-12-02T10:09:47 order-service ERROR POST /api/orders 502 201ms - PaymentClient call failed: java.net.SocketTimeoutException: Read timed out after 200ms (payment-service /api/pay)",
+    "2026-12-02T10:09:48 payment-service INFO POST /api/pay 200 365ms",
+    "2026-12-02T10:12:20 order-service INFO POST /api/orders 201 188ms",
+    "2026-12-02T10:15:02 order-service ERROR POST /api/orders 502 203ms - PaymentClient call failed: java.net.SocketTimeoutException: Read timed out after 200ms (payment-service /api/pay)"
+  ],
+  "activeQueries": [
+    {"pid": 3301, "service": "order-service", "query_text": "INSERT INTO orders(...) VALUES (...)", "state": "active", "duration_sec": 0, "waiting_on_lock": false, "blocked_by_pid": null}
+  ],
+  "connectionPool": [
+    {"service": "order-service", "active": 4, "idle": 26, "max_size": 30, "pending_requests": 0},
+    {"service": "payment-service", "active": 5, "idle": 15, "max_size": 20, "pending_requests": 0}
+  ],
+  "commits": [
+    {"sha": "a93d27e", "time": "2026-12-02T09:58:00", "author": "dev-arjun", "service": "order-service", "message": "Tune HTTP client settings for faster failure",
+     "diff": "--- a/application.yml\n+++ b/application.yml\n payment:\n   client:\n-    read-timeout-ms: 2000\n+    read-timeout-ms: 200\n     connect-timeout-ms: 500"}
+  ],
+  "health": {"order-service": "UP latency=60ms", "payment-service": "UP latency=340ms", "api-gateway": "UP latency=10ms"},
+  "expectedCategory": "BAD_TIMEOUT_CONFIG"
+}

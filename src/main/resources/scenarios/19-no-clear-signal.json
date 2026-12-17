@@ -1,0 +1,20 @@
+{
+  "id": "19-no-clear-signal",
+  "alert": "search-service p99 latency 870ms (normal 400ms). No errors. Paged at 2026-12-19T14:30:00.",
+  "logs": [
+    "2026-12-19T14:05:12 search-service INFO GET /api/products 200 610ms",
+    "2026-12-19T14:11:40 search-service INFO GET /api/products 200 720ms",
+    "2026-12-19T14:17:03 search-service INFO GET /api/products 200 840ms",
+    "2026-12-19T14:22:55 search-service INFO GET /api/products 200 790ms",
+    "2026-12-19T14:27:31 search-service INFO GET /api/products 200 880ms"
+  ],
+  "activeQueries": [
+    {"pid": 9901, "service": "search-service", "query_text": "SELECT * FROM products WHERE category_id = ? ORDER BY popularity DESC", "state": "active", "duration_sec": 0, "waiting_on_lock": false, "blocked_by_pid": null}
+  ],
+  "connectionPool": [
+    {"service": "search-service", "active": 9, "idle": 21, "max_size": 30, "pending_requests": 0}
+  ],
+  "commits": [],
+  "health": {"search-service": "UP latency=820ms", "api-gateway": "UP latency=10ms", "user-service": "UP latency=25ms"},
+  "expectedCategory": "INCONCLUSIVE"
+}

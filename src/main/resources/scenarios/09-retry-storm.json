@@ -1,0 +1,24 @@
+{
+  "id": "09-retry-storm",
+  "alert": "payment-service p99 latency 4.5s and checkout-service 5xx rate 22%. Paged at 2026-12-09T20:15:00.",
+  "logs": [
+    "2026-12-09T19:40:00 checkout-service INFO Deployed version 2.16.0 (commit 90aa3b4)",
+    "2026-12-09T20:01:10 payment-service WARN Brief GC pause 400ms",
+    "2026-12-09T20:01:11 checkout-service WARN Retry 1/20 for POST payment-service/api/pay after 0ms",
+    "2026-12-09T20:03:45 checkout-service WARN Retry 14/20 for POST payment-service/api/pay after 0ms",
+    "2026-12-09T20:05:30 payment-service WARN Incoming request rate 9800 rps (normal 600 rps), 92% are retries (header X-Retry-Attempt > 0)",
+    "2026-12-09T20:09:12 checkout-service ERROR POST /api/checkout 500 4810ms - gave up after 20 retries to payment-service",
+    "2026-12-09T20:12:40 payment-service WARN Incoming request rate 10400 rps (normal 600 rps), 94% are retries (header X-Retry-Attempt > 0)"
+  ],
+  "activeQueries": [],
+  "connectionPool": [
+    {"service": "payment-service", "active": 20, "idle": 0, "max_size": 20, "pending_requests": 140},
+    {"service": "checkout-service", "active": 9, "idle": 41, "max_size": 50, "pending_requests": 0}
+  ],
+  "commits": [
+    {"sha": "90aa3b4", "time": "2026-12-09T19:30:00", "author": "dev-vikram", "service": "checkout-service", "message": "Make payment calls more resilient",
+     "diff": "--- a/application.yml\n+++ b/application.yml\n payment:\n   retry:\n-    max-attempts: 3\n-    backoff-ms: 200\n+    max-attempts: 20\n+    backoff-ms: 0"}
+  ],
+  "health": {"payment-service": "UP latency=2900ms", "checkout-service": "UP latency=4100ms", "api-gateway": "UP latency=12ms"},
+  "expectedCategory": "RETRY_STORM"
+}

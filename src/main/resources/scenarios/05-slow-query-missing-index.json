@@ -1,0 +1,26 @@
+{
+  "id": "05-slow-query-missing-index",
+  "alert": "search-service p99 latency 34s (normal 90ms) on GET /api/products. Paged at 2026-12-05T11:50:00.",
+  "logs": [
+    "2026-12-05T11:30:02 search-service INFO Flyway: migrating schema to version 42 - drop unused indexes",
+    "2026-12-05T11:30:04 search-service INFO Flyway: successfully applied 1 migration (V42__drop_unused_indexes.sql)",
+    "2026-12-05T11:36:15 search-service WARN Slow query 28410ms: SELECT * FROM products WHERE category_id = ? ORDER BY popularity DESC",
+    "2026-12-05T11:41:33 search-service WARN Slow query 31245ms: SELECT * FROM products WHERE category_id = ? ORDER BY popularity DESC",
+    "2026-12-05T11:44:50 search-service WARN HikariPool-1 - Pool stats (total=30, active=30, idle=0, waiting=21)",
+    "2026-12-05T11:47:12 search-service ERROR GET /api/products?category=12 504 35002ms - query exceeded gateway timeout"
+  ],
+  "activeQueries": [
+    {"pid": 5101, "service": "search-service", "query_text": "SELECT * FROM products WHERE category_id = 12 ORDER BY popularity DESC", "state": "active", "duration_sec": 33, "waiting_on_lock": false, "blocked_by_pid": null},
+    {"pid": 5102, "service": "search-service", "query_text": "SELECT * FROM products WHERE category_id = 7 ORDER BY popularity DESC", "state": "active", "duration_sec": 29, "waiting_on_lock": false, "blocked_by_pid": null},
+    {"pid": 5103, "service": "search-service", "query_text": "SELECT * FROM products WHERE category_id = 3 ORDER BY popularity DESC", "state": "active", "duration_sec": 27, "waiting_on_lock": false, "blocked_by_pid": null}
+  ],
+  "connectionPool": [
+    {"service": "search-service", "active": 30, "idle": 0, "max_size": 30, "pending_requests": 21}
+  ],
+  "commits": [
+    {"sha": "e02c6d1", "time": "2026-12-05T11:20:00", "author": "dev-kiran", "service": "search-service", "message": "Clean up indexes not used in the last 30 days",
+     "diff": "--- /dev/null\n+++ b/db/migration/V42__drop_unused_indexes.sql\n+DROP INDEX idx_products_legacy_sku;\n+DROP INDEX idx_products_category_id;"}
+  ],
+  "health": {"search-service": "UP latency=30000ms", "api-gateway": "UP latency=9ms", "user-service": "UP latency=25ms"},
+  "expectedCategory": "SLOW_QUERY"
+}

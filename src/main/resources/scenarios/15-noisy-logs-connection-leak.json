@@ -1,0 +1,117 @@
+{
+  "id": "15-noisy-logs-connection-leak",
+  "alert": "inventory-service HTTP 5xx rate 18% on POST /api/reserve and p99 latency 29s. Paged at 2026-12-15T07:33:00.",
+  "logs": [
+    "2026-12-15T07:00:00 inventory-service INFO GET /api/stock/sku-254 200 33ms",
+    "2026-12-15T07:00:45 inventory-service INFO GET /api/stock/sku-940 200 14ms",
+    "2026-12-15T07:01:21 inventory-service INFO POST /api/reserve 200 84ms",
+    "2026-12-15T07:01:30 inventory-service INFO Deployed version 1.9.0 (commit 5e2d8b7)",
+    "2026-12-15T07:01:52 inventory-service INFO GET /api/stock/sku-544 200 34ms",
+    "2026-12-15T07:02:19 inventory-service INFO GET /api/stock/sku-664 200 35ms",
+    "2026-12-15T07:02:45 inventory-service INFO POST /api/reserve 200 35ms",
+    "2026-12-15T07:03:40 inventory-service INFO GET /api/stock/sku-742 200 11ms",
+    "2026-12-15T07:04:23 inventory-service INFO POST /api/reserve 200 26ms",
+    "2026-12-15T07:04:55 inventory-service INFO GET /api/stock/sku-979 200 16ms",
+    "2026-12-15T07:05:29 inventory-service INFO GET /api/stock/sku-653 200 15ms",
+    "2026-12-15T07:06:12 inventory-service INFO GET /api/stock/sku-935 200 19ms",
+    "2026-12-15T07:06:40 inventory-service INFO POST /api/reserve 200 44ms",
+    "2026-12-15T07:07:16 inventory-service INFO GET /api/stock/sku-829 200 12ms",
+    "2026-12-15T07:07:59 inventory-service INFO GET /api/stock/sku-310 200 39ms",
+    "2026-12-15T07:08:45 inventory-service INFO POST /api/reserve 200 60ms",
+    "2026-12-15T07:09:24 inventory-service INFO POST /api/reserve 200 78ms",
+    "2026-12-15T07:10:00 inventory-service INFO GET /api/stock/sku-913 200 19ms",
+    "2026-12-15T07:10:47 inventory-service INFO POST /api/reserve 200 30ms",
+    "2026-12-15T07:11:30 inventory-service INFO GET /api/stock/sku-606 200 29ms",
+    "2026-12-15T07:12:10 inventory-service WARN HikariPool-1 - Connection leak detection triggered for conn-9, last used at com.shop.inventory.StockService.reserve(StockService.java:63)",
+    "2026-12-15T07:12:18 inventory-service INFO GET /api/stock/sku-723 200 12ms",
+    "2026-12-15T07:12:46 inventory-service INFO POST /api/reserve 200 41ms",
+    "2026-12-15T07:13:35 inventory-service INFO GET /api/stock/sku-600 200 34ms",
+    "2026-12-15T07:14:01 inventory-service INFO POST /api/reserve 200 29ms",
+    "2026-12-15T07:14:50 inventory-service INFO POST /api/reserve 200 60ms",
+    "2026-12-15T07:15:25 inventory-service INFO POST /api/reserve 200 83ms",
+    "2026-12-15T07:16:08 inventory-service INFO POST /api/reserve 200 28ms",
+    "2026-12-15T07:16:59 inventory-service INFO GET /api/stock/sku-376 200 38ms",
+    "2026-12-15T07:17:46 inventory-service INFO POST /api/reserve 200 27ms",
+    "2026-12-15T07:18:34 inventory-service INFO POST /api/reserve 200 77ms",
+    "2026-12-15T07:19:08 inventory-service INFO POST /api/reserve 200 64ms",
+    "2026-12-15T07:19:33 inventory-service INFO POST /api/reserve 200 65ms",
+    "2026-12-15T07:19:40 inventory-service WARN HikariPool-1 - Connection leak detection triggered for conn-14, last used at com.shop.inventory.StockService.reserve(StockService.java:63)",
+    "2026-12-15T07:20:03 inventory-service INFO POST /api/reserve 200 83ms",
+    "2026-12-15T07:20:29 inventory-service INFO GET /api/stock/sku-394 200 16ms",
+    "2026-12-15T07:21:17 inventory-service INFO GET /api/stock/sku-500 200 39ms",
+    "2026-12-15T07:21:44 inventory-service INFO GET /api/stock/sku-511 200 25ms",
+    "2026-12-15T07:22:37 inventory-service INFO GET /api/stock/sku-540 200 25ms",
+    "2026-12-15T07:23:24 inventory-service INFO GET /api/stock/sku-467 200 32ms",
+    "2026-12-15T07:24:19 inventory-service INFO GET /api/stock/sku-184 200 19ms",
+    "2026-12-15T07:24:48 inventory-service INFO GET /api/stock/sku-338 200 8ms",
+    "2026-12-15T07:25:28 inventory-service INFO POST /api/reserve 200 43ms",
+    "2026-12-15T07:26:01 inventory-service INFO GET /api/stock/sku-249 200 34ms",
+    "2026-12-15T07:26:05 inventory-service WARN HikariPool-1 - Pool stats (total=40, active=40, idle=0, waiting=18)",
+    "2026-12-15T07:26:43 inventory-service INFO GET /api/stock/sku-679 200 28ms",
+    "2026-12-15T07:27:38 inventory-service INFO GET /api/stock/sku-979 200 40ms",
+    "2026-12-15T07:28:30 inventory-service ERROR POST /api/reserve 500 30003ms - SQLTransientConnectionException: HikariPool-1 - Connection is not available, request timed out after 30000ms",
+    "2026-12-15T07:28:33 inventory-service INFO POST /api/reserve 200 26ms",
+    "2026-12-15T07:29:12 inventory-service INFO POST /api/reserve 200 70ms",
+    "2026-12-15T07:29:49 inventory-service INFO GET /api/stock/sku-206 200 38ms",
+    "2026-12-15T07:30:34 inventory-service INFO GET /api/stock/sku-295 200 12ms",
+    "2026-12-15T07:31:05 inventory-service INFO GET /api/stock/sku-212 200 29ms",
+    "2026-12-15T07:31:12 inventory-service ERROR POST /api/reserve 500 30001ms - SQLTransientConnectionException: HikariPool-1 - Connection is not available, request timed out after 30000ms",
+    "2026-12-15T07:31:49 inventory-service INFO GET /api/stock/sku-100 200 17ms",
+    "2026-12-15T07:32:31 inventory-service INFO GET /api/stock/sku-472 200 9ms",
+    "2026-12-15T07:32:58 inventory-service INFO POST /api/reserve 200 68ms"
+  ],
+  "activeQueries": [
+    {
+      "pid": 8100,
+      "service": "inventory-service",
+      "query_text": "SELECT quantity FROM stock WHERE sku = ? FOR UPDATE",
+      "state": "idle in transaction",
+      "duration_sec": 1210,
+      "waiting_on_lock": false,
+      "blocked_by_pid": null
+    },
+    {
+      "pid": 8101,
+      "service": "inventory-service",
+      "query_text": "SELECT quantity FROM stock WHERE sku = ? FOR UPDATE",
+      "state": "idle in transaction",
+      "duration_sec": 1105,
+      "waiting_on_lock": false,
+      "blocked_by_pid": null
+    },
+    {
+      "pid": 8102,
+      "service": "inventory-service",
+      "query_text": "SELECT quantity FROM stock WHERE sku = ? FOR UPDATE",
+      "state": "idle in transaction",
+      "duration_sec": 990,
+      "waiting_on_lock": false,
+      "blocked_by_pid": null
+    }
+  ],
+  "connectionPool": [
+    {
+      "service": "inventory-service",
+      "active": 40,
+      "idle": 0,
+      "max_size": 40,
+      "pending_requests": 18
+    }
+  ],
+  "commits": [
+    {
+      "sha": "5e2d8b7",
+      "time": "2026-12-15T06:55:00",
+      "author": "dev-rohit",
+      "service": "inventory-service",
+      "message": "Refactor stock reservation",
+      "diff": "--- a/StockService.java\n+++ b/StockService.java\n public void reserve(String sku, int qty) throws SQLException {\n     Connection c = dataSource.getConnection();\n     int available = lockAndRead(c, sku);\n     if (available < qty) {\n-        c.close();\n         throw new OutOfStockException(sku);   // connection never returned to the pool\n     }\n     update(c, sku, available - qty);\n     c.close();\n }"
+    }
+  ],
+  "health": {
+    "inventory-service": "UP latency=26000ms",
+    "checkout-service": "UP latency=900ms",
+    "api-gateway": "UP latency=10ms"
+  },
+  "expectedCategory": "DB_CONNECTION_LEAK"
+}

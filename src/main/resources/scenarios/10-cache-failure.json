@@ -1,0 +1,23 @@
+{
+  "id": "10-cache-failure",
+  "alert": "user-service p99 latency 5.2s (normal 40ms). Paged at 2026-12-10T08:30:00.",
+  "logs": [
+    "2026-12-10T08:11:04 redis-cache WARN Node redis-0 failed liveness probe, restarting",
+    "2026-12-10T08:11:20 user-service ERROR RedisConnectionFailureException: Unable to connect to redis-cache:6379",
+    "2026-12-10T08:11:21 user-service WARN Cache unavailable, falling back to database for GET /api/users/{id}",
+    "2026-12-10T08:18:40 user-service WARN HikariPool-1 - Pool stats (total=40, active=40, idle=0, waiting=55)",
+    "2026-12-10T08:22:05 user-service ERROR RedisConnectionFailureException: Unable to connect to redis-cache:6379",
+    "2026-12-10T08:27:30 user-service WARN GET /api/users/551 200 5240ms"
+  ],
+  "activeQueries": [
+    {"pid": 7101, "service": "user-service", "query_text": "SELECT * FROM users WHERE id = ?", "state": "active", "duration_sec": 2, "waiting_on_lock": false, "blocked_by_pid": null},
+    {"pid": 7102, "service": "user-service", "query_text": "SELECT * FROM users WHERE id = ?", "state": "active", "duration_sec": 3, "waiting_on_lock": false, "blocked_by_pid": null},
+    {"pid": 7103, "service": "user-service", "query_text": "SELECT * FROM users WHERE id = ?", "state": "active", "duration_sec": 2, "waiting_on_lock": false, "blocked_by_pid": null}
+  ],
+  "connectionPool": [
+    {"service": "user-service", "active": 40, "idle": 0, "max_size": 40, "pending_requests": 55}
+  ],
+  "commits": [],
+  "health": {"user-service": "UP latency=5000ms", "redis-cache": "DOWN connection refused on 6379", "api-gateway": "UP latency=10ms"},
+  "expectedCategory": "CACHE_FAILURE"
+}

@@ -1,0 +1,24 @@
+{
+  "id": "04-db-lock-contention",
+  "alert": "order-service p99 latency 22s and 5xx rate 19% on PUT /api/orders/{id}. Paged at 2026-12-04T02:35:00.",
+  "logs": [
+    "2026-12-04T02:00:00 order-service INFO Scheduled job archive-old-orders started",
+    "2026-12-04T02:12:41 order-service WARN PUT /api/orders/88121 200 9120ms",
+    "2026-12-04T02:20:05 order-service ERROR PUT /api/orders/88342 500 50002ms - CannotAcquireLockException: Lock wait timeout exceeded; try restarting transaction",
+    "2026-12-04T02:24:18 order-service ERROR PUT /api/orders/88401 500 50001ms - CannotAcquireLockException: Lock wait timeout exceeded; try restarting transaction",
+    "2026-12-04T02:30:00 order-service INFO archive-old-orders progress: 1,840,000 of 2,600,000 rows updated in a single transaction",
+    "2026-12-04T02:33:40 order-service ERROR PUT /api/orders/88577 500 50003ms - CannotAcquireLockException: Lock wait timeout exceeded; try restarting transaction"
+  ],
+  "activeQueries": [
+    {"pid": 4411, "service": "order-service", "query_text": "UPDATE orders SET status = 'ARCHIVED' WHERE created_at < '2025-12-01'", "state": "active", "duration_sec": 2110, "waiting_on_lock": false, "blocked_by_pid": null},
+    {"pid": 4520, "service": "order-service", "query_text": "UPDATE orders SET status = ? WHERE id = ?", "state": "active", "duration_sec": 41, "waiting_on_lock": true, "blocked_by_pid": 4411},
+    {"pid": 4521, "service": "order-service", "query_text": "UPDATE orders SET status = ? WHERE id = ?", "state": "active", "duration_sec": 37, "waiting_on_lock": true, "blocked_by_pid": 4411},
+    {"pid": 4522, "service": "order-service", "query_text": "UPDATE orders SET address = ? WHERE id = ?", "state": "active", "duration_sec": 29, "waiting_on_lock": true, "blocked_by_pid": 4411}
+  ],
+  "connectionPool": [
+    {"service": "order-service", "active": 27, "idle": 3, "max_size": 30, "pending_requests": 2}
+  ],
+  "commits": [],
+  "health": {"order-service": "UP latency=15000ms", "payment-service": "UP latency=44ms", "api-gateway": "UP latency=10ms"},
+  "expectedCategory": "DB_LOCK_CONTENTION"
+}

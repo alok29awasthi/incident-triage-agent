@@ -1,0 +1,21 @@
+{
+  "id": "13-rate-limit-misconfig",
+  "alert": "api-gateway HTTP 4xx/5xx on /api/search jumped to 71%. search-service looks healthy. Paged at 2026-12-13T19:20:00.",
+  "logs": [
+    "2026-12-13T19:02:00 api-gateway INFO Reloaded route config (commit 2ab6e9d)",
+    "2026-12-13T19:03:15 api-gateway WARN 429 Too Many Requests route=search-route limit=10rps client=web-frontend",
+    "2026-12-13T19:07:40 api-gateway WARN 429 Too Many Requests route=search-route limit=10rps client=mobile-app",
+    "2026-12-13T19:11:02 search-service INFO GET /api/products 200 85ms",
+    "2026-12-13T19:16:28 api-gateway WARN 429 Too Many Requests route=search-route limit=10rps client=web-frontend"
+  ],
+  "activeQueries": [],
+  "connectionPool": [
+    {"service": "search-service", "active": 3, "idle": 27, "max_size": 30, "pending_requests": 0}
+  ],
+  "commits": [
+    {"sha": "2ab6e9d", "time": "2026-12-13T18:55:00", "author": "dev-tanya", "service": "api-gateway", "message": "Tighten rate limits to stop scrapers",
+     "diff": "--- a/routes.yml\n+++ b/routes.yml\n - id: search-route\n   filters:\n     - name: RequestRateLimiter\n-      replenishRate: 1000\n+      replenishRate: 10"}
+  ],
+  "health": {"api-gateway": "UP latency=9ms", "search-service": "UP latency=80ms", "user-service": "UP latency=24ms"},
+  "expectedCategory": "RATE_LIMIT_MISCONFIG"
+}

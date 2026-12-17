@@ -1,0 +1,22 @@
+{
+  "id": "18-red-herring-commit",
+  "alert": "checkout-service HTTP 5xx rate 47%. Paged at 2026-12-18T16:05:00.",
+  "logs": [
+    "2026-12-18T15:40:00 checkout-service INFO Deployed version 2.17.0 (commit 0e77ac9)",
+    "2026-12-18T15:44:10 checkout-service INFO POST /api/checkout 200 175ms",
+    "2026-12-18T15:51:30 payment-service WARN Node pool payment-pool scaled from 6 to 0 by cluster autoscaler (misconfigured min size)",
+    "2026-12-18T15:52:02 checkout-service ERROR POST /api/checkout 500 64ms - PaymentClient: 503 Service Unavailable from payment-service /api/pay",
+    "2026-12-18T15:57:45 checkout-service ERROR POST /api/checkout 500 61ms - PaymentClient: 503 Service Unavailable from payment-service /api/pay",
+    "2026-12-18T16:01:20 checkout-service ERROR POST /api/checkout 500 66ms - PaymentClient: 503 Service Unavailable from payment-service /api/pay"
+  ],
+  "activeQueries": [],
+  "connectionPool": [
+    {"service": "checkout-service", "active": 4, "idle": 46, "max_size": 50, "pending_requests": 0}
+  ],
+  "commits": [
+    {"sha": "0e77ac9", "time": "2026-12-18T15:35:00", "author": "dev-sara", "service": "checkout-service", "message": "Bump jackson-databind 2.17.1 -> 2.17.2 (security patch)",
+     "diff": "--- a/pom.xml\n+++ b/pom.xml\n-<jackson.version>2.17.1</jackson.version>\n+<jackson.version>2.17.2</jackson.version>"}
+  ],
+  "health": {"checkout-service": "UP latency=70ms", "payment-service": "DOWN 503 no available endpoints", "api-gateway": "UP latency=10ms"},
+  "expectedCategory": "DOWNSTREAM_FAILURE"
+}

@@ -1,0 +1,27 @@
+{
+  "id": "17-conflicting-evidence",
+  "alert": "order-service p99 latency 3.8s and 5xx rate 11%. Paged at 2026-12-17T10:20:00.",
+  "logs": [
+    "2026-12-17T10:02:00 order-service INFO Deployed version 5.5.0 (commit 6d1e2f0)",
+    "2026-12-17T10:05:10 order-service ERROR POST /api/orders 502 801ms - PaymentClient call failed: java.net.SocketTimeoutException: Read timed out after 800ms (payment-service /api/pay)",
+    "2026-12-17T10:05:41 order-service ERROR POST /api/orders 500 30002ms - SQLTransientConnectionException: HikariPool-1 - Connection is not available, request timed out after 30000ms",
+    "2026-12-17T10:09:02 payment-service WARN POST /api/pay 200 790ms (slow: card network latency)",
+    "2026-12-17T10:11:30 order-service ERROR POST /api/orders 500 30001ms - SQLTransientConnectionException: HikariPool-1 - Connection is not available, request timed out after 30000ms",
+    "2026-12-17T10:14:15 order-service ERROR POST /api/orders 502 802ms - PaymentClient call failed: java.net.SocketTimeoutException: Read timed out after 800ms (payment-service /api/pay)",
+    "2026-12-17T10:17:48 order-service WARN HikariPool-1 - Pool stats (total=50, active=48, idle=2, waiting=9)"
+  ],
+  "activeQueries": [
+    {"pid": 9101, "service": "order-service", "query_text": "SELECT * FROM orders WHERE customer_id = ? ORDER BY created_at DESC", "state": "active", "duration_sec": 6, "waiting_on_lock": false, "blocked_by_pid": null},
+    {"pid": 9102, "service": "order-service", "query_text": "INSERT INTO order_items(...) VALUES (...)", "state": "active", "duration_sec": 4, "waiting_on_lock": false, "blocked_by_pid": null}
+  ],
+  "connectionPool": [
+    {"service": "order-service", "active": 48, "idle": 2, "max_size": 50, "pending_requests": 9},
+    {"service": "payment-service", "active": 11, "idle": 9, "max_size": 20, "pending_requests": 0}
+  ],
+  "commits": [
+    {"sha": "6d1e2f0", "time": "2026-12-17T09:55:00", "author": "dev-arjun", "service": "order-service", "message": "Lower payment timeout and raise order page size",
+     "diff": "--- a/application.yml\n+++ b/application.yml\n payment:\n   client:\n-    read-timeout-ms: 3000\n+    read-timeout-ms: 800\n orders:\n-  page-size: 20\n+  page-size: 500"}
+  ],
+  "health": {"order-service": "UP latency=3500ms", "payment-service": "UP latency=760ms", "api-gateway": "UP latency=10ms"},
+  "expectedCategory": "INCONCLUSIVE"
+}

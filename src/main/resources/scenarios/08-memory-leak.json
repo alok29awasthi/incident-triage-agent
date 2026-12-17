@@ -1,0 +1,23 @@
+{
+  "id": "08-memory-leak",
+  "alert": "order-service p99 latency 7s, pods restarting. Paged at 2026-12-08T18:40:00.",
+  "logs": [
+    "2026-12-08T15:05:00 order-service INFO Deployed version 5.4.0 (commit c4410fe)",
+    "2026-12-08T16:30:12 order-service INFO GC pause (G1 Evacuation Pause) 45ms, heap 1.9G/4G",
+    "2026-12-08T17:45:40 order-service WARN GC pause (G1 Evacuation Pause) 1210ms, heap 3.6G/4G",
+    "2026-12-08T18:20:03 order-service WARN GC pause (G1 Full GC) 2870ms, heap 3.9G/4G",
+    "2026-12-08T18:31:55 order-service ERROR java.lang.OutOfMemoryError: Java heap space at java.util.HashMap.resize(HashMap.java:702) at com.shop.order.CustomerProfileCache.put(CustomerProfileCache.java:22)",
+    "2026-12-08T18:32:10 order-service INFO Pod order-service-7c9 restarted (reason: OOMKilled)",
+    "2026-12-08T18:38:44 order-service WARN GC pause (G1 Evacuation Pause) 980ms, heap 3.1G/4G"
+  ],
+  "activeQueries": [],
+  "connectionPool": [
+    {"service": "order-service", "active": 6, "idle": 24, "max_size": 30, "pending_requests": 0}
+  ],
+  "commits": [
+    {"sha": "c4410fe", "time": "2026-12-08T14:50:00", "author": "dev-pooja", "service": "order-service", "message": "Cache customer profiles to cut DB reads",
+     "diff": "--- /dev/null\n+++ b/CustomerProfileCache.java\n+public class CustomerProfileCache {\n+    private static final Map<String, CustomerProfile> CACHE = new HashMap<>(); // no size limit, no expiry\n+    public static void put(String id, CustomerProfile p) { CACHE.put(id, p); }\n+}"}
+  ],
+  "health": {"order-service": "UP latency=6800ms", "payment-service": "UP latency=47ms", "api-gateway": "UP latency=11ms"},
+  "expectedCategory": "MEMORY_LEAK"
+}

@@ -1,0 +1,22 @@
+{
+  "id": "07-bad-deploy-npe",
+  "alert": "payment-service HTTP 5xx rate 9% on POST /api/pay. Latency normal. Paged at 2026-12-07T13:12:00.",
+  "logs": [
+    "2026-12-07T12:58:00 payment-service INFO Deployed version 3.2.0 (commit b77e410)",
+    "2026-12-07T13:01:22 payment-service INFO POST /api/pay 200 52ms currency=INR",
+    "2026-12-07T13:03:47 payment-service ERROR POST /api/pay 500 12ms - java.lang.NullPointerException: Cannot invoke \"String.toUpperCase()\" because \"currency\" is null at com.shop.payment.FxConverter.convert(FxConverter.java:41)",
+    "2026-12-07T13:06:10 payment-service INFO POST /api/pay 200 49ms currency=INR",
+    "2026-12-07T13:08:31 payment-service ERROR POST /api/pay 500 11ms - java.lang.NullPointerException: Cannot invoke \"String.toUpperCase()\" because \"currency\" is null at com.shop.payment.FxConverter.convert(FxConverter.java:41)",
+    "2026-12-07T13:10:02 checkout-service WARN PaymentClient: 500 from payment-service, showing retry page to user"
+  ],
+  "activeQueries": [],
+  "connectionPool": [
+    {"service": "payment-service", "active": 4, "idle": 16, "max_size": 20, "pending_requests": 0}
+  ],
+  "commits": [
+    {"sha": "b77e410", "time": "2026-12-07T12:45:00", "author": "dev-farhan", "service": "payment-service", "message": "Support multi-currency payments",
+     "diff": "--- a/FxConverter.java\n+++ b/FxConverter.java\n public Money convert(PaymentRequest req) {\n-    return new Money(req.amount(), \"INR\");\n+    String currency = req.currency();   // null for old mobile app clients\n+    return rates.convert(req.amount(), currency.toUpperCase());\n }"}
+  ],
+  "health": {"payment-service": "UP latency=48ms", "checkout-service": "UP latency=130ms", "api-gateway": "UP latency=10ms"},
+  "expectedCategory": "BAD_DEPLOY"
+}

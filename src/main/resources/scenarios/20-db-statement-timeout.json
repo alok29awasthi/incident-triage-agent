@@ -1,0 +1,23 @@
+{
+  "id": "20-db-statement-timeout",
+  "alert": "order-service HTTP 5xx rate 44% on GET /api/orders. Paged at 2026-12-20T11:15:00.",
+  "logs": [
+    "2026-12-20T10:52:00 order-service INFO Deployed version 5.6.0 (commit 7aa90c2)",
+    "2026-12-20T10:55:18 order-service ERROR GET /api/orders 500 52ms - QueryTimeoutException: ERROR: canceling statement due to statement timeout (50ms)",
+    "2026-12-20T10:58:44 order-service INFO GET /api/orders 200 38ms",
+    "2026-12-20T11:03:09 order-service ERROR GET /api/orders 500 51ms - QueryTimeoutException: ERROR: canceling statement due to statement timeout (50ms)",
+    "2026-12-20T11:09:27 order-service ERROR GET /api/orders 500 50ms - QueryTimeoutException: ERROR: canceling statement due to statement timeout (50ms)"
+  ],
+  "activeQueries": [
+    {"pid": 9501, "service": "order-service", "query_text": "SELECT * FROM orders WHERE customer_id = ? ORDER BY created_at DESC LIMIT 20", "state": "active", "duration_sec": 0, "waiting_on_lock": false, "blocked_by_pid": null}
+  ],
+  "connectionPool": [
+    {"service": "order-service", "active": 5, "idle": 25, "max_size": 30, "pending_requests": 0}
+  ],
+  "commits": [
+    {"sha": "7aa90c2", "time": "2026-12-20T10:45:00", "author": "dev-meera", "service": "order-service", "message": "Protect DB from runaway queries",
+     "diff": "--- a/application.yml\n+++ b/application.yml\n spring:\n   jpa:\n     properties:\n-      jakarta.persistence.query.timeout: 5000\n+      jakarta.persistence.query.timeout: 50\n# note: p50 for GET /api/orders queries is ~120ms"}
+  ],
+  "health": {"order-service": "UP latency=45ms", "payment-service": "UP latency=44ms", "api-gateway": "UP latency=10ms"},
+  "expectedCategory": "BAD_TIMEOUT_CONFIG"
+}
